@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
+import { OnThisDay } from "@/components/stories/on-this-day";
 import { StoryFeed } from "@/components/stories/story-feed";
 import { StoryFilters } from "@/components/stories/story-filters";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchCountries, fetchRideFeed, fetchTags } from "@/lib/api/public";
+import { fetchCountries, fetchRideFeed, fetchRideFeedUncached, fetchTags } from "@/lib/api/public";
 import { countryName } from "@/lib/geo/countries";
-import { storyQueryFromParams } from "@/lib/story-query";
+import { storyParams, storyQueryFromParams } from "@/lib/story-query";
 import type { RideFeedQuery } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -59,8 +61,14 @@ async function Filters({ query }: { query: RideFeedQuery }) {
 }
 
 async function Results({ params }: { params: Record<string, string | string[] | undefined> }) {
-  const query = storyQueryFromParams(params);
-  const feed = await fetchRideFeed({ ...query, page: 1, per: PER_PAGE });
+  await connection(); // a new mix (and today's date) per request
+  const parsed = storyQueryFromParams(params);
+  // The default mix gets a new seed on every visit; "Load more" keeps it through `query`.
+  const freshMix = parsed.sort === "mix" && !parsed.seed;
+  const query = freshMix ? { ...parsed, seed: crypto.randomUUID().slice(0, 8) } : parsed;
+  const feed = freshMix
+    ? await fetchRideFeedUncached({ ...query, page: 1, per: PER_PAGE })
+    : await fetchRideFeed({ ...query, page: 1, per: PER_PAGE });
   if (!feed) {
     return (
       <EmptyState title="The stories are stuck in traffic">
@@ -82,7 +90,13 @@ async function Results({ params }: { params: Record<string, string | string[] | 
       </EmptyState>
     );
   }
-  return <StoryFeed key={JSON.stringify(query)} initial={feed} query={query} />;
+  const defaultView = storyParams({ ...parsed, seed: undefined }).toString() === "";
+  return (
+    <>
+      {defaultView && <OnThisDay date={new Date().toISOString().slice(0, 10)} />}
+      <StoryFeed key={JSON.stringify(query)} initial={feed} query={query} />
+    </>
+  );
 }
 
 function FeedSkeleton() {

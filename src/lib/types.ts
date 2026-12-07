@@ -290,7 +290,10 @@ export type RideFeedQuery = {
   gender?: DriverGender;
   country?: string;
   user?: string;
-  sort?: "newest" | "likes" | "longest" | "random";
+  /** Trips that departed on this day of any year, as MM-DD. */
+  day?: string;
+  /** `mix`: random, but long stories and photos come up more often. Stable for one `seed`. */
+  sort?: "newest" | "likes" | "longest" | "random" | "mix";
   seed?: string;
   page?: number;
   per?: number;

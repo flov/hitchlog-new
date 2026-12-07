@@ -105,6 +105,31 @@ export async function fetchRideFeed(query: RideFeedQuery) {
   return cached("minutes", () => listRides(api, query));
 }
 
+/** Not cached: a feed with a one-off seed (a new mix per visit) would only fill the cache. */
+export async function fetchRideFeedUncached(query: RideFeedQuery) {
+  try {
+    return await listRides(api, query);
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    console.error("API request failed", error);
+    return null;
+  }
+}
+
+/**
+ * Up to 3 stories from trips that departed on this calendar day in any year, one per trip,
+ * in a mix that changes every day. `date` is YYYY-MM-DD.
+ */
+export async function fetchOnThisDay(date: string) {
+  "use cache";
+  cacheTag("trips");
+  return cached("hours", async () => {
+    const feed = await listRides(api, { story: true, day: date.slice(5), sort: "mix", seed: date, per: 12 });
+    const onePerTrip = feed.rides.filter((ride, i, all) => all.findIndex((r) => r.trip.id === ride.trip.id) === i);
+    return { rides: onePerTrip.slice(0, 3), total: feed.total_count };
+  });
+}
+
 export async function fetchTrips(q: TripQuery, page: number) {
   "use cache";
   cacheTag("trips");

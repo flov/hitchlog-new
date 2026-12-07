@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Shuffle, X } from "lucide-react";
+import { CalendarDays, Camera, Shuffle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Toggle } from "@/components/ui/toggle";
 import { EXPERIENCES, VEHICLES } from "@/lib/domain";
+import { formatDate } from "@/lib/format";
 import { countryName } from "@/lib/geo/countries";
 import { STORY_SORTS, storyParams } from "@/lib/story-query";
 import type { RideFeedQuery, Tag } from "@/lib/types";
@@ -21,11 +22,10 @@ const ANY = "any";
 export function StoryFilters({ query, tags, countries }: { query: RideFeedQuery; tags: Tag[]; countries: string[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const active = !!(query.tag || query.experience || query.vehicle || query.country || query.photo);
+  const active = !!(query.tag || query.experience || query.vehicle || query.country || query.photo || query.day);
 
   function update(change: Partial<RideFeedQuery>) {
     const next = { ...query, ...change };
-    if (next.sort === "random" && !next.seed) next.seed = Math.random().toString(36).slice(2, 8);
     const params = storyParams(next).toString();
     startTransition(() => router.replace(params ? `/stories?${params}` : "/stories", { scroll: false }));
   }
@@ -94,6 +94,12 @@ export function StoryFilters({ query, tags, countries }: { query: RideFeedQuery;
           <Camera /> With photos
         </Toggle>
 
+        {query.day && (
+          <Button variant="secondary" onClick={() => update({ day: undefined })} aria-label="Remove the day filter">
+            <CalendarDays /> On {formatDate(`2000-${query.day}T00:00:00Z`, "d MMMM")} <X />
+          </Button>
+        )}
+
         {active && (
           <Button
             variant="ghost"
@@ -104,6 +110,7 @@ export function StoryFilters({ query, tags, countries }: { query: RideFeedQuery;
                 vehicle: undefined,
                 country: undefined,
                 photo: undefined,
+                day: undefined,
               })
             }
           >
@@ -127,14 +134,9 @@ export function StoryFilters({ query, tags, countries }: { query: RideFeedQuery;
               ))}
             </SelectContent>
           </Select>
-          {query.sort === "random" && (
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => update({ seed: undefined })}
-              aria-label="Shuffle again"
-            >
-              <Shuffle />
+          {query.sort === "mix" && (
+            <Button variant="outline" onClick={() => update({ seed: Math.random().toString(36).slice(2, 8) })}>
+              <Shuffle /> Shuffle
             </Button>
           )}
         </div>
