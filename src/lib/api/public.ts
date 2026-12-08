@@ -170,13 +170,17 @@ export async function fetchPublicProfile(username: string) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** One random story per day (the seed keeps it stable for the day). */
-export async function fetchStoryOfTheDay() {
+/**
+ * One story for the given calendar day (YYYY-MM-DD). Pass the date from outside
+ * `"use cache"` so each day is its own cache entry; the seed keeps the pick stable.
+ */
+export async function fetchStoryOfTheDay(date: string) {
   "use cache";
+  cacheTag("trips");
   return cached("hours", async () => {
     const feed = await listRides(api, { story: true, sort: "longest", per: 50 });
     // Pick among the 50 longest stories so the feature is a real read.
-    const seed = [...today()].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7);
+    const seed = [...date].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7);
     return feed.rides.length ? feed.rides[Math.abs(seed) % feed.rides.length] : null;
   });
 }

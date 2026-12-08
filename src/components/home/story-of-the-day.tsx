@@ -1,5 +1,6 @@
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { ExperienceBadge } from "@/components/common/experience-badge";
 import { MetaPill } from "@/components/common/meta-pill";
@@ -12,7 +13,8 @@ import { driverGenderOf, vehicleOf } from "@/lib/domain";
 import { excerpt, formatDate, formatMinutes, placeName } from "@/lib/format";
 
 export async function StoryOfTheDay() {
-  const ride = await fetchStoryOfTheDay();
+  await connection();
+  const ride = await fetchStoryOfTheDay(new Date().toISOString().slice(0, 10));
   if (!ride) return null;
   const { trip } = ride;
   const vehicle = vehicleOf(ride.vehicle);

@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 
 import { fetchOverview, fetchStoryOfTheDay } from "@/lib/api/public";
 import { excerpt, formatNumber, placeName } from "@/lib/format";
@@ -18,7 +19,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 }
 
 async function RoadsideQuote() {
-  const [ride, overview] = await Promise.all([fetchStoryOfTheDay(), fetchOverview()]);
+  await connection();
+  const [ride, overview] = await Promise.all([
+    fetchStoryOfTheDay(new Date().toISOString().slice(0, 10)),
+    fetchOverview(),
+  ]);
   if (!ride?.story) return null;
   const totals = overview?.totals;
   return (
