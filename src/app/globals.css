@@ -2,7 +2,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Class when the choice is explicit. Media query for the first paint, before that class exists. */
+@custom-variant dark {
+  &:is(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:is(.light, .light *)) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -60,6 +70,7 @@
 
 /* Road journal: warm paper, asphalt ink, signal-yellow road markings. */
 :root {
+  color-scheme: light;
   --background: oklch(0.966 0.013 84);
   --foreground: oklch(0.24 0.012 65);
   --card: oklch(0.985 0.008 84);
@@ -107,6 +118,7 @@
 
 /* Night road: asphalt with the same yellow markings. */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.185 0.008 65);
   --foreground: oklch(0.94 0.014 84);
   --card: oklch(0.225 0.009 65);
@@ -147,6 +159,53 @@
   --sidebar-accent-foreground: oklch(0.94 0.014 84);
   --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: oklch(0.8 0.14 84);
+}
+
+/* Same night palette, applied before the theme class is on <html>. .light is a saved light choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --background: oklch(0.185 0.008 65);
+    --foreground: oklch(0.94 0.014 84);
+    --card: oklch(0.225 0.009 65);
+    --card-foreground: oklch(0.94 0.014 84);
+    --popover: oklch(0.225 0.009 65);
+    --popover-foreground: oklch(0.94 0.014 84);
+    --primary: oklch(0.85 0.15 86);
+    --primary-foreground: oklch(0.2 0.01 65);
+    --secondary: oklch(0.28 0.01 65);
+    --secondary-foreground: oklch(0.94 0.014 84);
+    --muted: oklch(0.27 0.01 65);
+    --muted-foreground: oklch(0.71 0.018 80);
+    --accent: oklch(0.3 0.012 65);
+    --accent-foreground: oklch(0.94 0.014 84);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 11%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: oklch(0.8 0.14 84);
+    --signal: oklch(0.85 0.15 86);
+    --signal-foreground: oklch(0.2 0.01 65);
+    --terracotta: oklch(0.7 0.13 42);
+    --road: oklch(0.32 0.01 65);
+    --sign: oklch(0.62 0.1 160);
+    --chart-1: oklch(0.85 0.15 86);
+    --chart-2: oklch(0.7 0.13 42);
+    --chart-3: oklch(0.65 0.1 165);
+    --chart-4: oklch(0.78 0.02 80);
+    --chart-5: oklch(0.7 0.09 235);
+    --viz-bar: oklch(0.68 0.15 86);
+    --viz-1: oklch(0.68 0.15 40);
+    --viz-2: oklch(0.66 0.14 255);
+    --viz-3: oklch(0.68 0.15 150);
+    --sidebar: oklch(0.21 0.009 65);
+    --sidebar-foreground: oklch(0.94 0.014 84);
+    --sidebar-primary: oklch(0.85 0.15 86);
+    --sidebar-primary-foreground: oklch(0.2 0.01 65);
+    --sidebar-accent: oklch(0.3 0.012 65);
+    --sidebar-accent-foreground: oklch(0.94 0.014 84);
+    --sidebar-border: oklch(1 0 0 / 11%);
+    --sidebar-ring: oklch(0.8 0.14 84);
+  }
 }
 
 @layer base {
