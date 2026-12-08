@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { fetchOverview, fetchStoryOfTheDay } from "@/lib/api/public";
 import { excerpt, formatNumber, placeName } from "@/lib/format";
@@ -9,7 +9,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="paper">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <div className="mx-auto w-full max-w-md rounded-3xl border bg-card p-7 shadow-sm sm:p-9">{children}</div>
-        <RoadsideQuote />
+        <Suspense fallback={null}>
+          <RoadsideQuote />
+        </Suspense>
       </div>
     </div>
   );
