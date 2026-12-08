@@ -13,6 +13,8 @@ services:
         NEXT_PUBLIC_GOOGLE_MAPS_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_KEY:-}
         NEXT_PUBLIC_GOOGLE_MAP_ID: ${NEXT_PUBLIC_GOOGLE_MAP_ID:-DEMO_MAP_ID}
         NEXT_PUBLIC_PHOTO_HOST: ${NEXT_PUBLIC_PHOTO_HOST:-}
+        # Empty hides "Continue with Google".
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     env_file:
       - .env.staging
