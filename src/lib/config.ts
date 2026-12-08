@@ -8,3 +8,6 @@ export const PHOTO_HOST = process.env.NEXT_PUBLIC_PHOTO_HOST ?? "";
 export const AUTH_COOKIE = "authToken";
 /** devise-jwt expiration_time is 15 minutes. The refresh cookie keeps the session. */
 export const AUTH_TOKEN_MINUTES = 15;
+
+/** Google Identity Services client ID. Empty hides the Google button. */
+export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";

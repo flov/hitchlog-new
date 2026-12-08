@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -73,82 +74,85 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-      <FieldGroup>
-        <Field data-invalid={!!errors.username}>
-          <FieldLabel htmlFor="username">Username</FieldLabel>
-          <Input id="username" autoComplete="username" {...form.register("username")} />
-          <FieldError errors={[errors.username]} />
-        </Field>
-        <Field data-invalid={!!errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" type="email" autoComplete="email" {...form.register("email")} />
-          <FieldError errors={[errors.email]} />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input id="password" type="password" autoComplete="new-password" {...form.register("password")} />
-            <FieldError errors={[errors.password]} />
+    <div className="flex flex-col gap-6">
+      <GoogleSignIn />
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FieldGroup>
+          <Field data-invalid={!!errors.username}>
+            <FieldLabel htmlFor="username">Username</FieldLabel>
+            <Input id="username" autoComplete="username" {...form.register("username")} />
+            <FieldError errors={[errors.username]} />
           </Field>
-          <Field data-invalid={!!errors.password_confirmation}>
-            <FieldLabel htmlFor="password_confirmation">Repeat password</FieldLabel>
-            <Input
-              id="password_confirmation"
-              type="password"
-              autoComplete="new-password"
-              {...form.register("password_confirmation")}
-            />
-            <FieldError errors={[errors.password_confirmation]} />
+          <Field data-invalid={!!errors.email}>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Input id="email" type="email" autoComplete="email" {...form.register("email")} />
+            <FieldError errors={[errors.email]} />
           </Field>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field>
-            <FieldLabel htmlFor="gender">Gender</FieldLabel>
-            <Controller
-              control={form.control}
-              name="gender"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="gender" className="w-full">
-                    <SelectValue placeholder="Optional" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {USER_GENDERS.map((g) => (
-                      <SelectItem key={g.value} value={g.value}>
-                        {g.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </Field>
-          <Field data-invalid={!!errors.date_of_birth}>
-            <FieldLabel htmlFor="date_of_birth">Date of birth</FieldLabel>
-            <Input id="date_of_birth" type="date" {...form.register("date_of_birth")} />
-            <FieldError errors={[errors.date_of_birth]} />
-          </Field>
-        </div>
-        <FieldDescription className="-mt-3">
-          Gender and age are optional. They only feed the anonymous statistics, like the gender balance on the road.
-        </FieldDescription>
-        {error && (
-          <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field data-invalid={!!errors.password}>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <Input id="password" type="password" autoComplete="new-password" {...form.register("password")} />
+              <FieldError errors={[errors.password]} />
+            </Field>
+            <Field data-invalid={!!errors.password_confirmation}>
+              <FieldLabel htmlFor="password_confirmation">Repeat password</FieldLabel>
+              <Input
+                id="password_confirmation"
+                type="password"
+                autoComplete="new-password"
+                {...form.register("password_confirmation")}
+              />
+              <FieldError errors={[errors.password_confirmation]} />
+            </Field>
           </div>
-        )}
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
-          Create account
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Log in
-          </Link>
-        </p>
-      </FieldGroup>
-    </form>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="gender">Gender</FieldLabel>
+              <Controller
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="gender" className="w-full">
+                      <SelectValue placeholder="Optional" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {USER_GENDERS.map((g) => (
+                        <SelectItem key={g.value} value={g.value}>
+                          {g.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+            <Field data-invalid={!!errors.date_of_birth}>
+              <FieldLabel htmlFor="date_of_birth">Date of birth</FieldLabel>
+              <Input id="date_of_birth" type="date" {...form.register("date_of_birth")} />
+              <FieldError errors={[errors.date_of_birth]} />
+            </Field>
+          </div>
+          <FieldDescription className="-mt-3">
+            Gender and age are optional. They only feed the anonymous statistics, like the gender balance on the road.
+          </FieldDescription>
+          {error && (
+            <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </div>
+          )}
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="animate-spin" />}
+            Create account
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+              Log in
+            </Link>
+          </p>
+        </FieldGroup>
+      </form>
+    </div>
   );
 }

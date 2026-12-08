@@ -39,14 +39,48 @@ export type SignInResponse = {
   user: { id: number; email: string; username: string; md5_email: string };
 };
 
+function bearer(headers: Headers) {
+  return headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || null;
+}
+
 /** Returns the JWT from the `Authorization` response header. */
 export async function signIn(api: Api, email: string, password: string) {
   const { data, headers } = await api.request<SignInResponse>("/users/sign_in", {
     method: "POST",
     body: { user: { email, password } },
   });
-  const token = headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? null;
-  return { user: data.user, token };
+  return { user: data.user, token: bearer(headers) };
+}
+
+export type GoogleNeedsUsername = {
+  needs_username: true;
+  signup_token: string;
+  suggested_username: string;
+  email: string;
+  name: string | null;
+};
+
+export async function signInWithGoogle(api: Api, credential: string) {
+  const { data, headers } = await api.request<SignInResponse | GoogleNeedsUsername>("/users/auth/google", {
+    method: "POST",
+    body: { credential },
+  });
+  if ("needs_username" in data && data.needs_username) {
+    return { needsUsername: true as const, draft: data };
+  }
+  return { needsUsername: false as const, token: bearer(headers), user: (data as SignInResponse).user };
+}
+
+export async function completeGoogleSignUp(
+  api: Api,
+  signupToken: string,
+  user: { username: string; gender?: string; date_of_birth?: string },
+) {
+  const { data, headers } = await api.request<SignInResponse>("/users/auth/google/complete", {
+    method: "POST",
+    body: { signup_token: signupToken, user },
+  });
+  return { user: data.user, token: bearer(headers) };
 }
 
 export const signOut = (api: Api) => api.delete("/users/sign_out");

@@ -120,7 +120,7 @@ export function AuthProvider({
             <DialogTitle className="font-heading text-2xl">Welcome back</DialogTitle>
             <DialogDescription>{loginReason}</DialogDescription>
           </DialogHeader>
-          <LoginForm onSuccess={() => setLoginReason(null)} />
+          <LoginForm onSuccess={() => setLoginReason(null)} onNavigate={() => setLoginReason(null)} />
         </DialogContent>
       </Dialog>
     </AuthContext>

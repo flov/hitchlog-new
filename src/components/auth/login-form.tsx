@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
+export function LoginForm({ onSuccess, onNavigate }: { onSuccess?: () => void; onNavigate?: () => void }) {
   const { login } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
@@ -55,44 +56,50 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-      <FieldGroup>
-        <Field data-invalid={!!errors.email}>
-          <FieldLabel htmlFor="login-email">Email</FieldLabel>
-          <Input id="login-email" type="email" autoComplete="email" {...form.register("email")} />
-          <FieldError errors={[errors.email]} />
-        </Field>
-        <Field data-invalid={!!errors.password}>
-          <div className="flex items-center justify-between">
-            <FieldLabel htmlFor="login-password">Password</FieldLabel>
-            <Link href="/forgot_password" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-              Forgot password?
+    <div className="flex flex-col gap-6">
+      <GoogleSignIn onSignedIn={onSuccess} onNavigate={onNavigate} />
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FieldGroup>
+          <Field data-invalid={!!errors.email}>
+            <FieldLabel htmlFor="login-email">Email</FieldLabel>
+            <Input id="login-email" type="email" autoComplete="email" {...form.register("email")} />
+            <FieldError errors={[errors.email]} />
+          </Field>
+          <Field data-invalid={!!errors.password}>
+            <div className="flex items-center justify-between">
+              <FieldLabel htmlFor="login-password">Password</FieldLabel>
+              <Link
+                href="/forgot_password"
+                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <Input id="login-password" type="password" autoComplete="current-password" {...form.register("password")} />
+            <FieldError errors={[errors.password]} />
+          </Field>
+          {error && (
+            <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+              {unconfirmed && (
+                <button type="button" onClick={resend} className="ml-1 font-medium underline">
+                  Resend confirmation email
+                </button>
+              )}
+            </div>
+          )}
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="animate-spin" />}
+            Log in
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            New here?{" "}
+            <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+              Create an account
             </Link>
-          </div>
-          <Input id="login-password" type="password" autoComplete="current-password" {...form.register("password")} />
-          <FieldError errors={[errors.password]} />
-        </Field>
-        {error && (
-          <div role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-            {unconfirmed && (
-              <button type="button" onClick={resend} className="ml-1 font-medium underline">
-                Resend confirmation email
-              </button>
-            )}
-          </div>
-        )}
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
-          Log in
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          New here?{" "}
-          <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Create an account
-          </Link>
-        </p>
-      </FieldGroup>
-    </form>
+          </p>
+        </FieldGroup>
+      </form>
+    </div>
   );
 }
