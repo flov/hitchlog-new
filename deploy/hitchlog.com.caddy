@@ -1,0 +1,7 @@
+hitchlog.com {
+	reverse_proxy 127.0.0.1:3010
+}
+
+www.hitchlog.com {
+	redir https://hitchlog.com{uri} permanent
+}

@@ -1,0 +1,20 @@
+# Production on this host: Caddy (on :443) proxies hitchlog.com (and www) to 127.0.0.1:3010.
+# NEXT_PUBLIC_* values come from .env.production and are baked in at build time,
+# so rebuild (--build) after changing them.
+#
+#   docker compose --env-file .env.production -p hitchlog-web -f docker-compose.production.yml up -d --build
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL in .env.production}
+        NEXT_PUBLIC_GOOGLE_MAPS_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_KEY:-}
+        NEXT_PUBLIC_GOOGLE_MAP_ID: ${NEXT_PUBLIC_GOOGLE_MAP_ID:-DEMO_MAP_ID}
+        NEXT_PUBLIC_PHOTO_HOST: ${NEXT_PUBLIC_PHOTO_HOST:-}
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    ports:
+      - "127.0.0.1:3010:3000"
