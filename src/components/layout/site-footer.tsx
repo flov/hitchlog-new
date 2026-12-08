@@ -46,6 +46,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/privacy" className="hover:text-signal">
+                  Privacy
+                </Link>
+              </li>
+              <li>
                 <a href="https://github.com/flov/hitchlog-nextjs" className="hover:text-signal">
                   GitHub
                 </a>
