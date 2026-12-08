@@ -1,13 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { clearAuthToken, clientApi, setAuthToken } from "@/lib/api/client";
 import { getMe, signOut } from "@/lib/api/endpoints/users";
+import { refreshAccessToken } from "@/lib/api/refresh";
+import { SESSION_EXPIRED_EVENT } from "@/lib/auth-token";
 import type { CurrentUser } from "@/lib/types";
+
+/** Avoids a refresh request on every navigation while logged out. Reset once a user is known. */
+let triedLoggedOutRefresh = false;
 
 type AuthContextValue = {
   userPromise: Promise<CurrentUser | null>;
@@ -62,6 +67,44 @@ export function AuthProvider({
   }, [router]);
 
   const openLogin = useCallback((reason?: string) => setLoginReason(reason ?? "Log in to continue."), []);
+
+  useEffect(() => {
+    const onExpired = () => {
+      clearAuthToken();
+      setOverride({ user: null });
+      router.refresh();
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, [router]);
+
+  // Access cookies last 15 minutes. If the server sees no user, try the refresh cookie once.
+  useEffect(() => {
+    let cancelled = false;
+    userPromise.then(async (user) => {
+      if (cancelled) return;
+      if (user) {
+        triedLoggedOutRefresh = false;
+        return;
+      }
+      if (triedLoggedOutRefresh) return;
+      triedLoggedOutRefresh = true;
+      const token = await refreshAccessToken();
+      if (cancelled || !token) return;
+      try {
+        const me = await getMe(clientApi());
+        if (cancelled) return;
+        triedLoggedOutRefresh = false;
+        setOverride({ user: me });
+        router.refresh();
+      } catch {
+        // Leave the new access cookie. The next request can try again.
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userPromise, router]);
 
   const value = useMemo(
     () => ({ userPromise, override, login, logout, openLogin }),

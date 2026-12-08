@@ -1,3 +1,5 @@
+import { clearAuthToken, SESSION_EXPIRED_EVENT } from "@/lib/auth-token";
+import { refreshAccessToken } from "@/lib/api/refresh";
 import { API_URL } from "@/lib/config";
 
 type Query = Record<string, string | number | boolean | null | undefined | object>;
@@ -86,11 +88,32 @@ export type Api = {
   delete<T = void>(path: string): Promise<T>;
 };
 
-export function createApi(token?: string | null): Api {
-  async function request<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-    const { method = "GET", query, body, next } = options;
+type ApiOptions = {
+  /** On 401, exchange the refresh cookie for a new access token and retry once. */
+  refreshOnUnauthorized?: boolean;
+};
+
+const NO_REFRESH = new Set([
+  "/users",
+  "/users/sign_in",
+  "/users/sign_out",
+  "/users/token/refresh",
+  "/users/auth/google",
+  "/users/auth/google/complete",
+  "/users/password",
+  "/users/confirmation",
+  "/users/confirm",
+]);
+
+export function createApi(token?: string | null, options: ApiOptions = {}): Api {
+  async function perform<T>(
+    bearer: string | null | undefined,
+    path: string,
+    requestOptions: RequestOptions,
+  ): Promise<ApiResponse<T>> {
+    const { method = "GET", query, body, next } = requestOptions;
     const headers: Record<string, string> = { Accept: "application/json" };
-    if (token) headers.Authorization = `Bearer ${token}`;
+    if (bearer) headers.Authorization = `Bearer ${bearer}`;
     let payload: BodyInit | undefined;
     if (body instanceof FormData) {
       payload = body;
@@ -105,6 +128,7 @@ export function createApi(token?: string | null): Api {
         method,
         headers,
         body: payload,
+        credentials: typeof window === "undefined" ? "omit" : "include",
         ...(next ? { next } : {}),
       });
     } catch (cause) {
@@ -124,6 +148,28 @@ export function createApi(token?: string | null): Api {
     }
     if (!response.ok) throw parseApiError(response.status, data);
     return { data: data as T, headers: response.headers };
+  }
+
+  async function request<T>(path: string, requestOptions: RequestOptions = {}): Promise<ApiResponse<T>> {
+    try {
+      return await perform(token, path, requestOptions);
+    } catch (error) {
+      const canRefresh =
+        options.refreshOnUnauthorized &&
+        typeof window !== "undefined" &&
+        error instanceof ApiError &&
+        error.status === 401 &&
+        !NO_REFRESH.has(path);
+      if (!canRefresh) throw error;
+
+      const nextToken = await refreshAccessToken();
+      if (!nextToken) {
+        clearAuthToken();
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        throw error;
+      }
+      return perform(nextToken, path, requestOptions);
+    }
   }
 
   return {
