@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { DeleteAccount } from "@/components/profile/delete-account";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/api/server";
@@ -37,6 +38,9 @@ async function Settings() {
       </p>
       <div className="mt-8">
         <ProfileForm user={user} />
+      </div>
+      <div className="mt-12">
+        <DeleteAccount username={user.username} />
       </div>
     </>
   );

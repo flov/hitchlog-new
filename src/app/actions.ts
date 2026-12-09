@@ -1,10 +1,12 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { tripTag } from "@/lib/api/public";
 import { getToken } from "@/lib/api/server";
+import { AUTH_COOKIE } from "@/lib/config";
 
 const USERNAME = /^[\w.-]{1,100}$/;
 
@@ -37,4 +39,12 @@ export async function profileChanged(oldUsername: string, newUsername: string) {
     if (USERNAME.test(username)) updateTag(`user-${username.toLowerCase()}`);
   }
   updateTag("users");
+}
+
+/** After the browser deleted the account: drop the session, expire the lists that showed the user, go home. */
+export async function accountDeleted(username: string) {
+  if (!(await getToken()) || !USERNAME.test(username)) return;
+  (await cookies()).delete(AUTH_COOKIE);
+  for (const tag of [`user-${username.toLowerCase()}`, "users", "trips", "statistics"]) updateTag(tag);
+  redirect("/");
 }

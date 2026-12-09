@@ -31,6 +31,9 @@ export type ProfileUpdate = Partial<{
 export const updateUser = (api: Api, username: string, user: ProfileUpdate) =>
   api.patch<CurrentUser>(`/users/${username}`, { user });
 
+/** Deletes the account with its trips, rides, comments and likes. */
+export const deleteUser = (api: Api, username: string) => api.delete(`/users/${username}`);
+
 export const sendMessage = (api: Api, username: string, message: string) =>
   api.post<{ message: string }>(`/users/${username}/send_message`, { message });
 
