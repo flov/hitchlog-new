@@ -15,8 +15,17 @@ services:
         NEXT_PUBLIC_PHOTO_HOST: ${NEXT_PUBLIC_PHOTO_HOST:-}
         # Empty hides "Continue with Google".
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        # Umami analytics. UMAMI_URL=http://umami:3000 over the shared network below.
+        UMAMI_URL: ${UMAMI_URL:-}
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
     restart: unless-stopped
     env_file:
       - .env.production
     ports:
       - "127.0.0.1:3010:3000"
+    networks: [default, umami]
+
+networks:
+  # Created by the Umami stack (hitchlog-api/deploy/umami); start that first.
+  umami:
+    external: true
