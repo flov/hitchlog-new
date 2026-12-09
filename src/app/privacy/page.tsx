@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Privacy policy</h1>
       <p className="mt-4 text-lg text-muted-foreground">
         Hitchlog is a logbook for hitchhikers. This page explains what personal data we collect, why we keep it, and
-        how you can ask us about it. Last updated 8 December 2025.
+        how you can ask us about it. Last updated 9 December 2026.
       </p>
 
       <div className="mt-10 space-y-10 text-[15px] leading-7 text-foreground/90">
@@ -63,6 +63,12 @@ export default function PrivacyPage() {
               <strong className="font-medium text-foreground">Technical data</strong> — IP address and basic request
               logs needed to run the server, rate-limit abuse and keep sessions working.
             </li>
+            <li>
+              <strong className="font-medium text-foreground">Usage statistics</strong> — the pages you view, the
+              referring site, browser, operating system, device type, screen size, language and the country and city
+              derived from your IP address. We count visits with Umami, which runs on our own server, sets no cookies
+              and does not store your IP address.
+            </li>
           </ul>
         </section>
 
@@ -74,7 +80,10 @@ export default function PrivacyPage() {
               cookie renews that session until you sign out.
             </li>
             <li>Your theme preference (light / dark / system) is stored in the browser&apos;s local storage.</li>
-            <li>We do not use advertising cookies or third-party analytics trackers.</li>
+            <li>
+              We do not use advertising cookies or third-party analytics trackers. Our own visitor statistics (Umami)
+              work without cookies.
+            </li>
           </ul>
         </section>
 
@@ -86,7 +95,8 @@ export default function PrivacyPage() {
             <li>publish the hitchhiking logbook (trips, rides, stories, profiles and statistics);</li>
             <li>send account emails such as confirmation and password reset;</li>
             <li>deliver contact-form and user-to-user messages;</li>
-            <li>keep the service secure and working.</li>
+            <li>keep the service secure and working;</li>
+            <li>see how many people visit and which pages they read, so we can improve the site.</li>
           </ul>
           <p>
             The legal bases we rely on are performing the service you asked for (your account and trips) and our

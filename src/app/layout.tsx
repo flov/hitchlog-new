@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { ThemeProvider } from "next-themes";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -56,6 +57,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Toaster position="bottom-right" />
           </TooltipProvider>
         </ThemeProvider>
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          // Proxied to Umami by the /hl rewrites in next.config.ts; hits go to /hl/api/send.
+          <Script src="/hl/app.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
+        )}
       </body>
     </html>
   );
