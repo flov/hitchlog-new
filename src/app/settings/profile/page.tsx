@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { DeleteAccount } from "@/components/profile/delete-account";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +38,9 @@ async function Settings() {
         What other hitchhikers see about you. Your email address is never shown.
       </p>
       <div className="mt-8">
+        <AvatarPicker user={user} />
+      </div>
+      <div className="mt-6">
         <ProfileForm user={user} />
       </div>
       <div className="mt-12">

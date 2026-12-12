@@ -41,6 +41,12 @@ export async function profileChanged(oldUsername: string, newUsername: string) {
   updateTag("users");
 }
 
+/** After the browser changed the profile picture: it shows on the profile, the user lists and every trip. */
+export async function avatarChanged(username: string) {
+  if (!(await getToken()) || !USERNAME.test(username)) return;
+  for (const tag of [`user-${username.toLowerCase()}`, "users", "trips"]) updateTag(tag);
+}
+
 /** After the browser deleted the account: drop the session, expire the lists that showed the user, go home. */
 export async function accountDeleted(username: string) {
   if (!(await getToken()) || !USERNAME.test(username)) return;

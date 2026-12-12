@@ -77,7 +77,7 @@ export function TripTicket({
           )}
         </div>
         <div className="flex w-20 flex-col items-center justify-between border-l border-dashed bg-secondary/50 py-4">
-          <UserAvatar md5={trip.user.md5_email} username={trip.user.username} size={64} className="size-9" />
+          <UserAvatar src={trip.user.avatar_url} username={trip.user.username} className="size-9" />
           <div className="flex flex-col items-center gap-1">
             {countries.slice(0, 4).map((code) => (
               <Flag key={code} code={code} />

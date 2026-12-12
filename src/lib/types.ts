@@ -70,6 +70,7 @@ export type TripUser = {
   username: string;
   gender: UserGender | null;
   md5_email: string;
+  avatar_url: string;
 };
 
 export type Trip = {
@@ -149,6 +150,7 @@ export type UserLocation = {
 export type User = {
   id: number;
   md5_email: string;
+  avatar_url: string;
   username: string;
   gender: UserGender | null;
   about_you: string | null;
@@ -165,13 +167,14 @@ export type User = {
   location: UserLocation;
 };
 
-export type CurrentUser = User & { email: string };
+export type CurrentUser = User & { email: string; has_uploaded_avatar: boolean };
 
 export type ExperienceKey = "very_good" | "good" | "neutral" | "bad" | "very_bad";
 
 export type Profile = {
   id: number;
   md5_email: string;
+  avatar_url: string;
   age: number | null;
   username: string;
   gender: UserGender | null;

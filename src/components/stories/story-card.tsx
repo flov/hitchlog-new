@@ -71,7 +71,7 @@ export function StoryCard({ ride, className }: { ride: FeedRide; className?: str
           </div>
         )}
         <div className="flex items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
-          <UserAvatar md5={trip.user.md5_email} username={trip.user.username} size={48} className="size-6" />
+          <UserAvatar src={trip.user.avatar_url} username={trip.user.username} className="size-6" />
           <span className="font-medium text-foreground">{trip.user.username}</span>
           <span>·</span>
           <time dateTime={trip.departure}>{formatDate(trip.departure, "MMM yyyy")}</time>

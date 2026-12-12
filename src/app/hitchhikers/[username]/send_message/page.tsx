@@ -41,7 +41,7 @@ async function SendMessage({ username }: { username: string }) {
         <ArrowLeft className="size-4" /> {profile.username}
       </Link>
       <div className="mt-6 flex items-center gap-4">
-        <UserAvatar md5={profile.md5_email} username={profile.username} size={128} className="size-16" />
+        <UserAvatar src={profile.avatar_url} username={profile.username} className="size-16" />
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-terracotta uppercase">Send a message</p>
           <h1 className="text-3xl font-semibold sm:text-4xl">Write to {profile.username}</h1>

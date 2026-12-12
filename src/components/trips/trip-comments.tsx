@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { clientApi } from "@/lib/api/client";
 import { commentOnTrip } from "@/lib/api/endpoints/trips";
 import { ApiError } from "@/lib/api/http";
-import { formatDate } from "@/lib/format";
+import { formatDate, photoUrl } from "@/lib/format";
 import type { Comment } from "@/lib/types";
 
 /** Comments under a trip, plus the form to add one (log in required). */
@@ -33,7 +33,7 @@ export function TripComments({ tripId, comments }: { tripId: number; comments: C
           {all.map((comment) => (
             <li key={`${comment.created_at}-${comment.author.username}`} className="flex gap-3">
               <Avatar className="size-9">
-                <AvatarImage src={comment.author.avatar_url} alt="" />
+                <AvatarImage src={photoUrl(comment.author.avatar_url) ?? undefined} alt="" />
                 <AvatarFallback>{comment.author.username.slice(0, 1).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border bg-card px-4 py-3">

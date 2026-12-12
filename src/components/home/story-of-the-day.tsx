@@ -37,7 +37,7 @@ export async function StoryOfTheDay() {
             {ride.title || `Ride ${ride.number}: ${placeName(trip.origin)} to ${placeName(trip.destination)}`}
           </h2>
           <div className="mt-5 flex items-center gap-3 text-sm text-muted-foreground">
-            <UserAvatar md5={trip.user.md5_email} username={trip.user.username} size={64} className="size-8" />
+            <UserAvatar src={trip.user.avatar_url} username={trip.user.username} className="size-8" />
             <span>
               by{" "}
               <Link href={`/hitchhikers/${trip.user.username}`} className="font-medium text-foreground hover:underline">

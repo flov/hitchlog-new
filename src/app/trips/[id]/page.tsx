@@ -153,7 +153,7 @@ function TripHeader({ trip, from, to }: { trip: Trip; from: string; to: string }
 
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <Link href={`/hitchhikers/${trip.user.username}`} className="group inline-flex items-center gap-2">
-            <UserAvatar md5={trip.user.md5_email} username={trip.user.username} size={64} className="size-8" />
+            <UserAvatar src={trip.user.avatar_url} username={trip.user.username} className="size-8" />
             <span>
               by <span className="font-semibold text-foreground group-hover:underline">{trip.user.username}</span>
               {trip.age_at_trip ? `, aged ${trip.age_at_trip}` : ""}

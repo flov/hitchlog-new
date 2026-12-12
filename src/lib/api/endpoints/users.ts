@@ -31,6 +31,10 @@ export type ProfileUpdate = Partial<{
 export const updateUser = (api: Api, username: string, user: ProfileUpdate) =>
   api.patch<CurrentUser>(`/users/${username}`, { user });
 
+/** Uploads (`user[avatar]`) or removes (`user[remove_avatar]=1`) the profile picture. */
+export const updateAvatar = (api: Api, username: string, form: FormData) =>
+  api.patch<CurrentUser>(`/users/${username}`, form);
+
 /** Deletes the account with its trips, rides, comments and likes. */
 export const deleteUser = (api: Api, username: string) => api.delete(`/users/${username}`);
 
@@ -39,7 +43,7 @@ export const sendMessage = (api: Api, username: string, message: string) =>
 
 export type SignInResponse = {
   message: string;
-  user: { id: number; email: string; username: string; md5_email: string };
+  user: { id: number; email: string; username: string; md5_email: string; avatar_url: string };
 };
 
 function bearer(headers: Headers) {

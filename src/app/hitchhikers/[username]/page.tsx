@@ -86,7 +86,7 @@ function ProfileHeader({ user, profile }: { user: User; profile: Profile }) {
           <ArrowLeft className="size-4" /> All hitchhikers
         </Link>
         <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
-          <UserAvatar md5={profile.md5_email} username={profile.username} size={192} className="size-24 sm:size-28" />
+          <UserAvatar src={profile.avatar_url} username={profile.username} className="size-24 sm:size-28" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold tracking-[0.18em] text-terracotta uppercase">
               Hitchhiker since {since}

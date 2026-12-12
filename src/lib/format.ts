@@ -60,10 +60,6 @@ export const toWallClock = (iso: string | null | undefined) => (iso ? iso.slice(
 export const placeName = (place: Pick<TripLocation | FeedPlace, "sanitized_address" | "city" | "name">) =>
   place.sanitized_address || place.city || place.name || "Somewhere";
 
-export function gravatarUrl(md5: string | null | undefined, size = 96) {
-  return `https://www.gravatar.com/avatar/${md5 ?? ""}?s=${size}&d=identicon`;
-}
-
 /** Relative photo URLs come from a local API without S3; prefix them when configured. */
 export function photoUrl(url: string | null | undefined) {
   if (!url) return null;

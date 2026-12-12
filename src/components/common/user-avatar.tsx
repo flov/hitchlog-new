@@ -1,21 +1,20 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { gravatarUrl } from "@/lib/format";
+import { photoUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+/** `src` is the API's `avatar_url`: the uploaded picture, the Google one or Gravatar. */
 export function UserAvatar({
-  md5,
+  src,
   username,
-  size = 96,
   className,
 }: {
-  md5: string | null | undefined;
+  src: string | null | undefined;
   username: string;
-  size?: number;
   className?: string;
 }) {
   return (
     <Avatar className={cn("border-2 border-background", className)}>
-      <AvatarImage src={gravatarUrl(md5, size)} alt="" />
+      <AvatarImage src={photoUrl(src) ?? undefined} alt="" />
       <AvatarFallback className="font-heading">{username.slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );

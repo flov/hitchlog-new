@@ -46,7 +46,7 @@ export function UserMenu() {
             className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             aria-label="Open user menu"
           >
-            <UserAvatar md5={user.md5_email} username={user.username} className="size-9" />
+            <UserAvatar src={user.avatar_url} username={user.username} className="size-9" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">

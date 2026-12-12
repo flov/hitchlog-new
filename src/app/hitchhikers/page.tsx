@@ -98,7 +98,7 @@ function HitchhikerCard({ user }: { user: User }) {
       href={profileHref(user.username)}
       className="flex h-full items-start gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-road"
     >
-      <UserAvatar md5={user.md5_email} username={user.username} size={112} className="size-14 shrink-0" />
+      <UserAvatar src={user.avatar_url} username={user.username} className="size-14 shrink-0" />
       <div className="min-w-0">
         <p className="truncate font-heading text-lg font-semibold">{user.username}</p>
         {place && (
